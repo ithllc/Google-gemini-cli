@@ -206,7 +206,12 @@ export async function createContentGenerator(
     if (config.authType === AuthType.USE_OPENAI_COMPATIBLE) {
       const baseUrl =
         process.env['LOCAL_LLM_BASE_URL'] || 'http://192.168.1.168:4000/v1';
-      return new OpenAiContentGenerator(baseUrl, config.apiKey || 'dummy');
+      // Prefer an explicit apiKey from the content generator config, then
+      // environment variable. If neither is set, pass `undefined` so the
+      // downstream OpenAI-compatible client does not send a bogus key.
+      const localApiKey =
+        config.apiKey || process.env['LOCAL_LLM_API_KEY'] || undefined;
+      return new OpenAiContentGenerator(baseUrl, localApiKey);
     }
     if (gcConfig.fakeResponses) {
       const fakeGenerator = await FakeContentGenerator.fromFile(
